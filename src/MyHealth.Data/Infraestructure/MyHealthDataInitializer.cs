@@ -36,7 +36,7 @@ namespace MyHealth.Data.Infraestructure
         {
             _serviceProvider = serviceProvider;
             _userManager = serviceProvider.GetService<UserManager<ApplicationUser>>();
-            var env = serviceProvider.GetService<IHostingEnvironment>();
+            var env = serviceProvider.GetService<IWebHostEnvironment>();
 
             var builder = new ConfigurationBuilder()
                     .SetBasePath(env.ContentRootPath)

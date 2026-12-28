@@ -1,5 +1,4 @@
-﻿@inject Microsoft.ApplicationInsights.Extensibility.TelemetryConfiguration TelemetryConfiguration
-@{
+﻿@{
     ViewData["Title"] = "HealthClinic.biz";
 }
 <!DOCTYPE html>
@@ -8,7 +7,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"]</title>
-    @Html.ApplicationInsightsJavaScript(TelemetryConfiguration)
 
     <environment names="Development">
         <link rel="stylesheet" href="~/css/public-site.css"/>

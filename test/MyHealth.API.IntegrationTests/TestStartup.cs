@@ -1,7 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,14 +10,14 @@ using MyHealth.Data;
 using MyHealth.Data.Repositories;
 using MyHealth.Model;
 using Acheve.AspNetCore.TestHost.Security;
+using Acheve.TestHost;
 using MyHealth.Data.Infraestructure;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace MyHealth.API
 {
     public class TestStartup
     {
-        public TestStartup(IHostingEnvironment env)
+        public TestStartup()
         {
             // Set up configuration sources.
             var builder = new ConfigurationBuilder()
@@ -49,7 +48,9 @@ namespace MyHealth.API
             services.AddScoped<TenantsRepository>();
             services.AddScoped<MyHealthDataInitializer>();
 
-            services.AddMvc();
+            services.AddMvc()
+                .AddApplicationPart(typeof(Policies).Assembly)
+                .AddNewtonsoftJson();
 
             services.AddAuthorization(Policies.Configuration);
 
@@ -57,6 +58,14 @@ namespace MyHealth.API
             services.AddIdentity<ApplicationUser, IdentityRole>()
                 .AddEntityFrameworkStores<MyHealthContext>()
                 .AddDefaultTokenProviders();
+
+            // AddIdentity makes its cookie the default scheme; the tests authenticate with the test scheme.
+            services.AddAuthentication(options =>
+                {
+                    options.DefaultAuthenticateScheme = TestServerDefaults.AuthenticationScheme;
+                    options.DefaultChallengeScheme = TestServerDefaults.AuthenticationScheme;
+                })
+                .AddTestServer();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -64,18 +73,21 @@ namespace MyHealth.API
         {
             databaseInitializer.InitializeDatabaseAsync(app.ApplicationServices).Wait();
 
-            app.UseTestServerAuthentication();
-
             app.UseExceptionHandler(builder =>
             {
                 builder.Run(context =>
                 {
                     context.Response.StatusCode = 500;
-                    return Task.FromResult(0);
+                    return Task.CompletedTask;
                 });
             });
 
-            app.UseMvc();
+            app.UseRouting();
+
+            app.UseAuthentication();
+            app.UseAuthorization();
+
+            app.UseEndpoints(endpoints => endpoints.MapControllers());
         }
     }
 }
