@@ -13,7 +13,9 @@
 > | No multi-factor authentication | Act 5.7 |
 > | Audit is `Created`/`LastModified` stamps on the row; no history of who changed what | Act 6.1 |
 >
-> Contoso Health Partners is fictional. This project is not affiliated with or endorsed by
+> Contoso Health Partners is fictional. The code is Microsoft's archived HealthClinic.biz demo,
+> [`microsoft/myhealthclinic2017`](https://github.com/microsoft/myhealthclinic2017), used under
+> the MIT License (see [`LICENSE`](LICENSE)). This project is not affiliated with or endorsed by
 > Microsoft.
 
 "The Rolodex": the oldest of three legacy apps at a fictional healthcare company, a ~2016
