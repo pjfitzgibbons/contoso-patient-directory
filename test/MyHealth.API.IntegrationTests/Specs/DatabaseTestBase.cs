@@ -3,26 +3,30 @@ using Microsoft.AspNetCore.TestHost;
 using MyHealth.API.Infrastructure.Fixtures;
 using Xunit;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 
 namespace MyHealth.API.Specs
 {
     [Collection(Collections.Database)]
     public abstract class DatabaseTestBase : IDisposable
     {
+        private readonly IHost _host;
+
         protected DatabaseTestBase()
         {
-            var hostBuilder = new WebHostBuilder()
-                .UseStartup<TestStartup>();
+            // Arrange
+            _host = new HostBuilder()
+                .ConfigureWebHost(web => web.UseTestServer().UseStartup<TestStartup>())
+                .Start();
 
-                // Arrange
-            Server = new TestServer(hostBuilder);
+            Server = _host.GetTestServer();
         }
 
         protected TestServer Server { get; }
 
         public void Dispose()
         {
-            Server.Dispose();
+            _host.Dispose();
         }
     }
 }

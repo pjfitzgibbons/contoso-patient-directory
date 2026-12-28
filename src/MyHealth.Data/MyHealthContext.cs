@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using MyHealth.Model;
@@ -16,20 +17,20 @@ namespace MyHealth.Data
         {
             base.OnModelCreating(builder);
 
-            builder.Entity<ClinicAppointment>().Property(a => a.AppointmentId).UseSqlServerIdentityColumn();
+            builder.Entity<ClinicAppointment>().Property(a => a.AppointmentId).UseIdentityColumn();
 
             builder.Entity<ClinicAppointment>().HasOne(c => c.Patient).WithMany(p => p.ClinicAppointment).OnDelete(DeleteBehavior.Restrict);
             builder.Entity<ClinicAppointment>().HasOne(c => c.Tenant).WithMany().OnDelete(DeleteBehavior.Restrict);
 
-            builder.Entity<HomeAppointment>().Property(a => a.AppointmentId).UseSqlServerIdentityColumn();
+            builder.Entity<HomeAppointment>().Property(a => a.AppointmentId).UseIdentityColumn();
 
             builder.Entity<HomeAppointment>().HasOne(a => a.Patient).WithMany(p => p.HomeAppointments).OnDelete(DeleteBehavior.Restrict);
             builder.Entity<HomeAppointment>().HasOne(a => a.Tenant).WithMany().OnDelete(DeleteBehavior.Restrict);
 
             builder.Entity<Medicine>().HasOne(m => m.Tenant).WithMany().OnDelete(DeleteBehavior.Restrict);
 
-            builder.Entity<Doctor>().Property(d => d.DoctorId).UseSqlServerIdentityColumn();
-            builder.Entity<Patient>().Property(p => p.PatientId).UseSqlServerIdentityColumn();
+            builder.Entity<Doctor>().Property(d => d.DoctorId).UseIdentityColumn();
+            builder.Entity<Patient>().Property(p => p.PatientId).UseIdentityColumn();
 
         }
 

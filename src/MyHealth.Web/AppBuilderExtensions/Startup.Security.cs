@@ -8,7 +8,8 @@ namespace MyHealth.Web.AppBuilderExtensions
         public static IApplicationBuilder ConfigureSecurity(this IApplicationBuilder app)
         {
             // Add cookie-based authentication to the request pipeline.
-            return app.UseIdentity();
+            return app.UseAuthentication()
+                .UseAuthorization();
         }
 
     }

@@ -7,11 +7,11 @@ namespace MyHealth.Web.AppBuilderExtensions
 
         public static IApplicationBuilder ConfigureRoutes(this IApplicationBuilder app)
         {
-            return app.UseMvc(routes =>
+            return app.UseEndpoints(endpoints =>
             {
-                routes.MapRoute(
+                endpoints.MapControllerRoute(
                     name: "default",
-                    template: "{controller=Home}/{action=Index}/{id?}");
+                    pattern: "{controller=Home}/{action=Index}/{id?}");
 
             });
         }

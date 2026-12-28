@@ -24,6 +24,42 @@ C# / ASP.NET Core / EF Core / SQL Server patient directory with a REST API bolte
 Part of the Contoso Health Partners teaching series; the roadmap is `PLAN.md` in
 [`ms-security-docs`](https://github.com/pjfitzgibbons/ms-security-docs).
 
+## Build and test
+
+Needs the .NET 10 SDK (pinned in [`global.json`](global.json)) and, for the tests, Docker.
+Run everything from the repo root.
+
+Build:
+
+```bash
+dotnet build MHC_ASPNetCore.sln
+```
+
+The integration tests need a SQL Server. Start a throwaway one with a generated password, and wait
+until it accepts connections:
+
+```bash
+export SA_PASSWORD="Aa1-$(openssl rand -hex 12)"
+docker run -d --name patient-directory-test-db --platform linux/amd64 \
+  -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$SA_PASSWORD" \
+  -p 127.0.0.1:14333:1433 mcr.microsoft.com/mssql/server:2022-latest
+until docker logs patient-directory-test-db 2>&1 | grep -q "Recovery is complete"; do sleep 1; done
+```
+
+Run the tests in the same shell. They create the `MyHealthTests` database, and delete it before and
+after each run:
+
+```bash
+export Data__DefaultConnection__ConnectionString="Server=127.0.0.1,14333;Database=MyHealthTests;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True;MultipleActiveResultSets=true"
+dotnet test MHC_ASPNetCore.sln
+```
+
+Remove the database server when finished:
+
+```bash
+docker rm -f patient-directory-test-db
+```
+
 ## Upstream README
 
 The original README of [`microsoft/myhealthclinic2017`](https://github.com/microsoft/myhealthclinic2017), kept as imported.

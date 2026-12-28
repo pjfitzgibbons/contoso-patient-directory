@@ -1,39 +1,25 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Hosting;
 using MyHealth.Web.AppBuilderExtensions;
 using MyHealth.Model;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using MyHealth.Data;
 using MyHealth.API.Infrastructure;
 using Microsoft.Extensions.Configuration;
-using MyHealth.Data.Infraestructure;
 using Microsoft.EntityFrameworkCore;
 
 namespace MyHealth.Web
 {
     public class Startup
     {
-        public Startup(IHostingEnvironment env)
+        public Startup(IConfiguration configuration)
         {
-            var builder = new ConfigurationBuilder()
-                .SetBasePath(env.ContentRootPath)
-                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-                .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true);
-
-            if (env.IsDevelopment())
-            {
-                builder.AddUserSecrets("");
-                builder.AddApplicationInsightsSettings(developerMode: true);
-            }
-
-            builder.AddEnvironmentVariables();
-            Configuration = builder.Build();
+            Configuration = configuration;
         }
 
-        public IConfiguration Configuration { get; set; }
+        public IConfiguration Configuration { get; }
 
         // This method gets called by the runtime. Use this method to add services to the container.
         // For more information on how to configure your application, visit http://go.microsoft.com/fwlink/?LinkID=398940
@@ -50,10 +36,8 @@ namespace MyHealth.Web
                 .AddEntityFrameworkStores<MyHealthContext>()
                 .AddDefaultTokenProviders();
 
-            services.AddApplicationInsightsTelemetry(Configuration);
-
-            // Add MVC services to the services container.
-            services.AddMvc();
+            // Add MVC services to the services container. The models carry Newtonsoft.Json attributes.
+            services.AddMvc().AddNewtonsoftJson();
 
             services.AddMemoryCache();
 
@@ -63,18 +47,11 @@ namespace MyHealth.Web
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public async void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory, 
-            MyHealthDataInitializer dataInitializer)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            // Add Application Insights monitoring to the request pipeline as a very first middleware.
-            app.UseApplicationInsightsRequestTelemetry();
-
-            loggerFactory.AddConsole();
-
             // Add the following to the request pipeline only in development environment.
             if (env.IsDevelopment())
             {
-                app.UseBrowserLink();
                 app.UseDeveloperExceptionPage();
             }
             else
@@ -82,11 +59,10 @@ namespace MyHealth.Web
                 app.UseExceptionHandler("/Home/Error");
             }
 
-            // Add Application Insights exceptions handling to the request pipeline.
-            app.UseApplicationInsightsExceptionTelemetry();
-
             // Add static files to the request pipeline.
             app.UseStaticFiles();
+
+            app.UseRouting();
 
             app.UseSession();
 
@@ -94,9 +70,6 @@ namespace MyHealth.Web
 
             // Add MVC to the request pipeline.
             app.ConfigureRoutes();
-
-            await dataInitializer.InitializeDatabaseAsync(app.ApplicationServices);
-
         }
     }
 }
