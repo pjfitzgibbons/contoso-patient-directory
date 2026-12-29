@@ -26,7 +26,7 @@ namespace MyHealth.Web
         public void ConfigureServices(IServiceCollection services)
         {
             var connection = Configuration.GetConnectionString("DefaultConnection");
-            services.AddDbContext<MyHealthContext>(options => options.UseSqlServer(connection));
+            services.AddDbContext<MyHealthContext>(options => options.UseAzureSql(connection));
 
             // Register dependencies
             services.ConfigureDependencies();

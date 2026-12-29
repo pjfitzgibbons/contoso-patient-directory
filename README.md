@@ -35,8 +35,16 @@ bin/run     # bin/build, then the app on http://localhost:5080
 bin/test    # the integration tests
 ```
 
-Each prints its commands before running them. `bin/run` and `bin/test` start a throwaway SQL Server
-and remove it, with its data, on exit. The tests create and delete the `MyHealthTests` database.
+Each prints its commands before running them. `bin/run` and `bin/test` start a throwaway
+[Azure SQL Database container](https://learn.microsoft.com/azure/azure-sql/database/azure-sql-database-container-quickstart?view=azuresql#what-is-the-azure-sql-database-container)
+(public preview) and remove it, with its data, on exit. The tests create and delete the
+`MyHealthTests` database.
+
+`appsettings.json` holds no connection string. The scripts pass it in an environment variable; to
+run the app against another Azure SQL database, set `ConnectionStrings__DefaultConnection`, or
+`ConnectionStrings:DefaultConnection` in user-secrets. On first start the app creates the database
+and seeds one tenant with its doctors and patients, plus the `User` and `Admin` logins from
+[`appsettings.json`](src/MyHealth.Web/appsettings.json).
 
 ### Front end
 

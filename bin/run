@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds and runs the app against a throwaway SQL Server. Prints each command before running it.
+# Builds and runs the app against a throwaway Azure SQL Database container. Prints each command before running it.
 source "$(dirname "$0")/common.sh"
 
 run 'bin/build'
-start_sql_server patient-directory-db 14334
+start_azure_sql patient-directory-db 14334
 run 'export ConnectionStrings__DefaultConnection="Server=127.0.0.1,14334;Database=MyHealth;User Id=sa;Password=$MSSQL_SA_PASSWORD;TrustServerCertificate=True;MultipleActiveResultSets=true"'
 # Only warnings and startup messages are logged, so the URL stays at the end of the output.
 run 'dotnet run --no-build --project src/MyHealth.Web -- --urls http://localhost:5080 --Logging:LogLevel:Default=Warning --Logging:LogLevel:Microsoft.Hosting.Lifetime=Information'
