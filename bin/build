@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Builds the front end and the solution. Prints each command before running it.
+source "$(dirname "$0")/common.sh"
+
+run 'npm ci --prefix src/MyHealth.Web'
+run 'npm run build --prefix src/MyHealth.Web'
+run 'dotnet build MHC_ASPNetCore.sln'
