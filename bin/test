@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Runs the tests against a throwaway SQL Server. Prints each command before running it.
+# Runs the tests against a throwaway Azure SQL Database container. Prints each command before running it.
 source "$(dirname "$0")/common.sh"
 
-start_sql_server patient-directory-test-db 14333
+start_azure_sql patient-directory-test-db 14333
 run 'export Data__DefaultConnection__ConnectionString="Server=127.0.0.1,14333;Database=MyHealthTests;User Id=sa;Password=$MSSQL_SA_PASSWORD;TrustServerCertificate=True;MultipleActiveResultSets=true"'
 run 'dotnet test MHC_ASPNetCore.sln'

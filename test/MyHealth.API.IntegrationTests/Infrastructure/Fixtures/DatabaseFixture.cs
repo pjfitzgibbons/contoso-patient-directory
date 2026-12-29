@@ -18,7 +18,7 @@ namespace MyHealth.API.Infrastructure.Fixtures
             var configuration = builder.Build();
 
             _myHealthOptionsBuilder = new DbContextOptionsBuilder<MyHealthContext>();
-            _myHealthOptionsBuilder.UseSqlServer(configuration["Data:DefaultConnection:ConnectionString"]);
+            _myHealthOptionsBuilder.UseAzureSql(configuration["Data:DefaultConnection:ConnectionString"]);
 
             var myHealthContext = new MyHealthContext(_myHealthOptionsBuilder.Options);
 

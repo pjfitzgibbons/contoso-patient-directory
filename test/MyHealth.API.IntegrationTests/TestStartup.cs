@@ -34,7 +34,7 @@ namespace MyHealth.API
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddDbContext<MyHealthContext>(options =>
-                    options.UseSqlServer(Configuration["Data:DefaultConnection:ConnectionString"]));
+                    options.UseAzureSql(Configuration["Data:DefaultConnection:ConnectionString"]));
 
             services.AddScoped<ApplicationUsersRepository>();
             services.AddScoped<ApplicationUserValidators>();
