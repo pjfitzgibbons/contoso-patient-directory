@@ -26,8 +26,15 @@ namespace MyHealth.Data.Infraestructure
             using (var db = serviceProvider.GetService<MyHealthContext>())
             {
                 await db.Database.MigrateAsync();
-                await db.Database.CreateExecutionStrategy().ExecuteAsync(() => SeedOnceAsync(serviceProvider, db));
+                await db.Database.CreateExecutionStrategy().ExecuteAsync(() => SeedOnceInFreshScopeAsync(serviceProvider));
             }
+        }
+
+        // Each retry gets its own scope, context and UserManager so entities from a rolled-back attempt cannot leak into the next.
+        private async Task SeedOnceInFreshScopeAsync(IServiceProvider rootProvider)
+        {
+            using var scope = rootProvider.CreateScope();
+            await SeedOnceAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<MyHealthContext>());
         }
 
         // The applock serializes concurrent starts; the transaction makes the seed and its marker commit together.
