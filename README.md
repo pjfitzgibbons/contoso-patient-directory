@@ -26,39 +26,34 @@ Part of the Contoso Health Partners teaching series; the roadmap is `PLAN.md` in
 
 ## Build and test
 
-Needs the .NET 10 SDK (pinned in [`global.json`](global.json)) and, for the tests, Docker.
-Run everything from the repo root.
-
-Build:
+Needs the .NET 10 SDK (pinned in [`global.json`](global.json)), Node.js 22 for the front end and,
+to run the app or the tests, Docker. Run everything from the repo root.
 
 ```bash
-dotnet build MHC_ASPNetCore.sln
+bin/build   # front end, then the solution
+bin/run     # bin/build, then the app on http://localhost:5080
+bin/test    # the integration tests
 ```
 
-The integration tests need a SQL Server. Start a throwaway one with a generated password, and wait
-until it accepts connections:
+Each prints its commands before running them. `bin/run` and `bin/test` start a throwaway SQL Server
+and remove it, with its data, on exit. The tests create and delete the `MyHealthTests` database.
+
+### Front end
+
+The AngularJS 1.4 UI is built from `src/MyHealth.Web/content/` and the client libraries pinned in
+[`package.json`](src/MyHealth.Web/package.json) into `src/MyHealth.Web/wwwroot/`, which is not
+committed:
 
 ```bash
-export SA_PASSWORD="Aa1-$(openssl rand -hex 12)"
-docker run -d --name patient-directory-test-db --platform linux/amd64 \
-  -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$SA_PASSWORD" \
-  -p 127.0.0.1:14333:1433 mcr.microsoft.com/mssql/server:2022-latest
-until docker logs patient-directory-test-db 2>&1 | grep -q "Recovery is complete"; do sleep 1; done
+npm ci --prefix src/MyHealth.Web
+npm run build --prefix src/MyHealth.Web
 ```
 
-Run the tests in the same shell. They create the `MyHealthTests` database, and delete it before and
-after each run:
+`bin/build` runs both. Run `npm run build` again after changing anything under `content/`.
+`dotnet publish` runs them itself.
 
-```bash
-export Data__DefaultConnection__ConnectionString="Server=127.0.0.1,14333;Database=MyHealthTests;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True;MultipleActiveResultSets=true"
-dotnet test MHC_ASPNetCore.sln
-```
-
-Remove the database server when finished:
-
-```bash
-docker rm -f patient-directory-test-db
-```
+`angularjs-toaster` 0.4.18 is not on npm, so its script is vendored in
+`src/MyHealth.Web/content/vendor/`.
 
 ## Upstream README
 

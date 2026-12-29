@@ -16,7 +16,7 @@
     <None Update="Views\**\*;Areas\**\Views">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
-    <None Update="node_modules;bower_components;**.xproj;**.user;**.vspscc">
+    <None Update="node_modules;**.xproj;**.user;**.vspscc">
       <CopyToPublishDirectory>Never</CopyToPublishDirectory>
     </None>
   </ItemGroup>
@@ -27,17 +27,16 @@
     <ProjectReference Include="..\MyHealth.Model\MyHealth.Model.csproj" />
   </ItemGroup>
 
-  <Target Name="PrepublishScript" BeforeTargets="PrepareForPublish">
-    <Exec Command="npm install" />
-    <!--<Exec Command="bower install" />-->
-    <!--<Exec Command="gulp clean" />
-    <Exec Command="gulp default" />-->
+  <!-- wwwroot is generated and gitignored. Publish builds it, then adds it here because the
+       SDK's wwwroot glob is evaluated before any target runs. -->
+  <Target Name="BuildFrontEnd" BeforeTargets="AssignTargetPaths;ResolveStaticWebAssetsInputs" Condition="'$(_IsPublishing)' == 'true'">
+    <Exec Command="npm ci" />
+    <Exec Command="npm run build" />
+    <ItemGroup>
+      <!-- By item, not by wildcard: a wildcard Remove misses files that the build just deleted. -->
+      <Content Remove="@(Content)" Condition="$([System.String]::new('%(Identity)').StartsWith('wwwroot'))" />
+      <Content Include="wwwroot\**" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
   </Target>
-
-  <ItemGroup>
-    <Content Update="content\lib\angular\.bower.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
 
 </Project>
