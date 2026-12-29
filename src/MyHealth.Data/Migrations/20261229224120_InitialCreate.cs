@@ -26,6 +26,19 @@ namespace MyHealth.Data.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "SeedMarkers",
+                columns: table => new
+                {
+                    SeedMarkerId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CompletedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SeedMarkers", x => x.SeedMarkerId);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Tenants",
                 columns: table => new
                 {
@@ -610,6 +623,9 @@ namespace MyHealth.Data.Migrations
 
             migrationBuilder.DropTable(
                 name: "PatientsSummaries");
+
+            migrationBuilder.DropTable(
+                name: "SeedMarkers");
 
             migrationBuilder.DropTable(
                 name: "Tips");

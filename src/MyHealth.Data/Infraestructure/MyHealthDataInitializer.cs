@@ -26,15 +26,28 @@ namespace MyHealth.Data.Infraestructure
             using (var db = serviceProvider.GetService<MyHealthContext>())
             {
                 await db.Database.MigrateAsync();
-                if (await IsUnseededAsync(db))
-                {
-                    await InitializeDatabaseData(serviceProvider, db);
-                }
+                await db.Database.CreateExecutionStrategy().ExecuteAsync(() => SeedOnceAsync(serviceProvider, db));
             }
         }
 
-        // Seeding creates the admin user first, so a database with no users has never been seeded.
-        private static async Task<bool> IsUnseededAsync(MyHealthContext db) => !await db.Users.AnyAsync();
+        // The applock serializes concurrent starts; the transaction makes the seed and its marker commit together.
+        private async Task SeedOnceAsync(IServiceProvider serviceProvider, MyHealthContext db)
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync();
+            await db.Database.ExecuteSqlRawAsync(@"
+                DECLARE @result int;
+                EXEC @result = sp_getapplock @Resource = 'MyHealthSeed', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 60000;
+                IF @result < 0 THROW 50000, 'Could not acquire the database seed lock.', 1;");
+
+            if (!await db.SeedMarkers.AnyAsync())
+            {
+                await InitializeDatabaseData(serviceProvider, db);
+                db.SeedMarkers.Add(new SeedMarker { CompletedAt = DateTime.UtcNow });
+                await db.SaveChangesAsync();
+            }
+
+            await transaction.CommitAsync();
+        }
 
         async Task InitializeDatabaseData(IServiceProvider serviceProvider, MyHealthContext context)
         {

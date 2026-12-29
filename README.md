@@ -44,8 +44,13 @@ Each prints its commands before running them. `bin/run` and `bin/test` start a t
 `appsettings.json` holds no connection string. The scripts pass it in an environment variable; to
 run the app against another Azure SQL database, set `ConnectionStrings__DefaultConnection`, or
 `ConnectionStrings:DefaultConnection` in user-secrets. On start the app applies any pending EF Core
-migrations, and an empty database gets one tenant with its doctors and patients, plus the `User` and `Admin` logins from
-[`appsettings.json`](src/MyHealth.Web/appsettings.json).
+migrations, and a database never seeded gets one tenant with its doctors and patients, plus the `User` and `Admin` logins from
+[`appsettings.json`](src/MyHealth.Web/appsettings.json). A `SeedMarkers` row, written in the same
+transaction as the seed, records that it ran, so deleting users or tenants never re-seeds.
+
+A database created by an earlier build with `EnsureCreatedAsync` has no migration history, so the
+app fails on start trying to create tables that exist. Drop the database and let the app recreate
+it. That deletes all its data; there is no in-place upgrade.
 
 After changing the model, add a migration:
 

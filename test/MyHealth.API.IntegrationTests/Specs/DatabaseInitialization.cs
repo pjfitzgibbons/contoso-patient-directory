@@ -25,5 +25,25 @@ namespace MyHealth.API.Specs
             (await db.Database.GetAppliedMigrationsAsync()).Should().NotBeEmpty();
             (await db.Tenants.CountAsync()).Should().Be(1);
         }
+
+        [Fact]
+        public async Task Starting_After_All_Users_Are_Deleted_Does_Not_Seed_Again()
+        {
+            using (var scope = Server.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<MyHealthContext>();
+                db.Users.RemoveRange(db.Users);
+                await db.SaveChangesAsync();
+            }
+
+            using var restarted = new HostBuilder()
+                .ConfigureWebHost(web => web.UseTestServer().UseStartup<TestStartup>())
+                .Start();
+            using var restartedScope = restarted.Services.CreateScope();
+            var restartedDb = restartedScope.ServiceProvider.GetRequiredService<MyHealthContext>();
+
+            (await restartedDb.Users.CountAsync()).Should().Be(0);
+            (await restartedDb.Tenants.CountAsync()).Should().Be(1);
+        }
     }
 }

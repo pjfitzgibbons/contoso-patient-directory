@@ -12,7 +12,7 @@ using MyHealth.Data;
 namespace MyHealth.Data.Migrations
 {
     [DbContext(typeof(MyHealthContext))]
-    [Migration("20261229180453_InitialCreate")]
+    [Migration("20261229224120_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -608,6 +608,22 @@ namespace MyHealth.Data.Migrations
                     b.HasIndex("TenantId");
 
                     b.ToTable("PatientsSummaries");
+                });
+
+            modelBuilder.Entity("MyHealth.Model.SeedMarker", b =>
+                {
+                    b.Property<int>("SeedMarkerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SeedMarkerId"));
+
+                    b.Property<DateTime>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("SeedMarkerId");
+
+                    b.ToTable("SeedMarkers");
                 });
 
             modelBuilder.Entity("MyHealth.Model.Tenant", b =>
