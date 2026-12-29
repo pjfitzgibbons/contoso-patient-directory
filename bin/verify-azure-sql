@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Shows the Azure SQL settings, then signs in as the Entra admin, without a password, to show the
+# schema and seed data. Read-only. Prints each command before running it.
+source "$(dirname "$0")/common.sh"
+
+run 'az sql server show -g $azure_group -n $azure_server --query "{minimalTlsVersion:minimalTlsVersion, entraAdmin:administrators.login, entraOnly:administrators.azureAdOnlyAuthentication}" -o table'
+run 'az sql server firewall-rule list -g $azure_group -s $azure_server --query "[].{name:name, start:startIpAddress, end:endIpAddress}" -o table'
+run 'az sql db show -g $azure_group -s $azure_server -n $azure_database --query "{sku:currentServiceObjectiveName, freeLimit:useFreeLimit, whenExhausted:freeLimitExhaustionBehavior}" -o table'
+
+query="SET NOCOUNT ON;
+SELECT CAST(ORIGINAL_LOGIN() AS varchar(60)) AS signed_in_as, encrypt_option FROM sys.dm_exec_connections WHERE session_id = @@SPID;
+SELECT CAST(MigrationId AS varchar(60)) AS migration FROM __EFMigrationsHistory;
+SELECT (SELECT COUNT(*) FROM Tenants) AS tenants, (SELECT COUNT(*) FROM Doctors) AS doctors, (SELECT COUNT(*) FROM Patients) AS patients, (SELECT COUNT(*) FROM AspNetUsers) AS users;"
+run 'sqlcmd -S "tcp:$azure_server.database.windows.net,1433" -d $azure_database --authentication-method ActiveDirectoryAzCli -l 60 -b -Q "$query"'

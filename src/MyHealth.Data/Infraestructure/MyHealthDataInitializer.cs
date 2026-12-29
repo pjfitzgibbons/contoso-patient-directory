@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
@@ -24,13 +25,16 @@ namespace MyHealth.Data.Infraestructure
         {
             using (var db = serviceProvider.GetService<MyHealthContext>())
             {
-                var databaseCreated = await db.Database.EnsureCreatedAsync();
-                if (databaseCreated)
+                await db.Database.MigrateAsync();
+                if (await IsUnseededAsync(db))
                 {
                     await InitializeDatabaseData(serviceProvider, db);
                 }
             }
         }
+
+        // Seeding creates the admin user first, so a database with no users has never been seeded.
+        private static async Task<bool> IsUnseededAsync(MyHealthContext db) => !await db.Users.AnyAsync();
 
         async Task InitializeDatabaseData(IServiceProvider serviceProvider, MyHealthContext context)
         {

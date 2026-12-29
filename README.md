@@ -11,6 +11,7 @@
 > | Local `AspNetUsers` table with its own password hashes, separate from every other app | Act 5.5 |
 > | `/api/v1/` REST API authenticated by HTTP Basic against the same `AspNetUsers` table: a real user's password on every request, landing in request logs, with no expiry or revocation | Act 5.5 |
 > | No multi-factor authentication | Act 5.7 |
+> | The app signs in to Azure SQL as the server admin, with a password in its connection string | Act 7.1 |
 > | Audit is `Created`/`LastModified` stamps on the row; no history of who changed what | Act 6.1 |
 >
 > Contoso Health Partners is fictional. The code is Microsoft's archived HealthClinic.biz demo,
@@ -42,9 +43,48 @@ Each prints its commands before running them. `bin/run` and `bin/test` start a t
 
 `appsettings.json` holds no connection string. The scripts pass it in an environment variable; to
 run the app against another Azure SQL database, set `ConnectionStrings__DefaultConnection`, or
-`ConnectionStrings:DefaultConnection` in user-secrets. On first start the app creates the database
-and seeds one tenant with its doctors and patients, plus the `User` and `Admin` logins from
+`ConnectionStrings:DefaultConnection` in user-secrets. On start the app applies any pending EF Core
+migrations, and an empty database gets one tenant with its doctors and patients, plus the `User` and `Admin` logins from
 [`appsettings.json`](src/MyHealth.Web/appsettings.json).
+
+After changing the model, add a migration:
+
+```bash
+bin/build
+dotnet tool restore
+dotnet ef migrations add <Name> --project src/MyHealth.Data --startup-project src/MyHealth.Web
+```
+
+### Azure SQL Database
+
+Needs `az login`, `sqlcmd` (Go) and the `rg-patdir-test` resource group.
+
+```bash
+bin/provision-azure-sql                                                 # create, then migrate
+dotnet run --project src/MyHealth.Web -- --urls http://localhost:5080   # first start seeds the data
+bin/verify-azure-sql                                                    # settings, schema, row counts
+```
+
+| Setting | Value |
+|---|---|
+| Cost | None. The [free offer](https://learn.microsoft.com/azure/azure-sql/database/free-tier?view=azuresql) with `AutoPause`: when the monthly grant runs out the database stops until the next month instead of billing. |
+| TLS | [Minimum version 1.2](https://learn.microsoft.com/azure/azure-sql/database/connectivity-settings?view=azuresql#minimum-tls-version). |
+| Firewall | The IP address that ran `bin/provision-azure-sql`, and nothing else. Run it again after the address changes. The [Allow Azure services](https://learn.microsoft.com/azure/azure-sql/database/firewall-configure?view=azuresql#connections-from-inside-azure) rule is left out because it admits other customers' subscriptions too. |
+
+The server accepts two kinds of sign-in:
+
+| | The app | Migrations and `bin/verify-azure-sql` |
+|---|---|---|
+| Identity | `patdiradmin`, the server's SQL admin login | The Entra user from `az login`, set as the server's Entra admin |
+| Connection string | `User Id=patdiradmin;Password=…` | [`Authentication=Active Directory Default`](https://learn.microsoft.com/sql/connect/ado-net/sql/azure-active-directory-authentication?view=sql-server-ver17#use-default-authentication) |
+| Secret to leak | The password, kept in user-secrets on the developer's machine | None: a short-lived token |
+
+The first connection after the database has paused takes about a minute. To remove the server, its
+database and its firewall rule:
+
+```bash
+az sql server delete -g rg-patdir-test -n sql-patdir-test
+```
 
 ### Front end
 
