@@ -2,6 +2,11 @@
 set -e
 cd "$(dirname "$0")/.."
 
+# The Azure SQL database that provision-azure-sql creates and verify-azure-sql checks.
+azure_group=rg-patdir-test
+azure_server=sql-patdir-test
+azure_database=sqldb-patdir-test
+
 # Prints a command, then runs it. Pass variables unexpanded so no password is shown.
 run() { printf '\n$ %s\n' "$1"; eval "$1"; }
 

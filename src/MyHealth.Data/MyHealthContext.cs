@@ -53,5 +53,7 @@ namespace MyHealth.Data
         public DbSet<ClinicSummary> ClinicSummaries { get; set; }
 
         public DbSet<Tip> Tips { get; set; }
+
+        public DbSet<SeedMarker> SeedMarkers { get; set; }
     }
 }

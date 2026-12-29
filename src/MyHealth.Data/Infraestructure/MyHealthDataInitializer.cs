@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
@@ -24,12 +25,35 @@ namespace MyHealth.Data.Infraestructure
         {
             using (var db = serviceProvider.GetService<MyHealthContext>())
             {
-                var databaseCreated = await db.Database.EnsureCreatedAsync();
-                if (databaseCreated)
-                {
-                    await InitializeDatabaseData(serviceProvider, db);
-                }
+                await db.Database.MigrateAsync();
+                await db.Database.CreateExecutionStrategy().ExecuteAsync(() => SeedOnceInFreshScopeAsync(serviceProvider));
             }
+        }
+
+        // Each retry gets its own scope, context and UserManager so entities from a rolled-back attempt cannot leak into the next.
+        private async Task SeedOnceInFreshScopeAsync(IServiceProvider rootProvider)
+        {
+            using var scope = rootProvider.CreateScope();
+            await SeedOnceAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<MyHealthContext>());
+        }
+
+        // The applock serializes concurrent starts; the transaction makes the seed and its marker commit together.
+        private async Task SeedOnceAsync(IServiceProvider serviceProvider, MyHealthContext db)
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync();
+            await db.Database.ExecuteSqlRawAsync(@"
+                DECLARE @result int;
+                EXEC @result = sp_getapplock @Resource = 'MyHealthSeed', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 60000;
+                IF @result < 0 THROW 50000, 'Could not acquire the database seed lock.', 1;");
+
+            if (!await db.SeedMarkers.AnyAsync())
+            {
+                await InitializeDatabaseData(serviceProvider, db);
+                db.SeedMarkers.Add(new SeedMarker { CompletedAt = DateTime.UtcNow });
+                await db.SaveChangesAsync();
+            }
+
+            await transaction.CommitAsync();
         }
 
         async Task InitializeDatabaseData(IServiceProvider serviceProvider, MyHealthContext context)

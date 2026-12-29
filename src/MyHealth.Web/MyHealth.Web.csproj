@@ -22,6 +22,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Used only by dotnet ef, which needs it in the startup project. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\MyHealth.Data\MyHealth.Data.csproj" />
     <ProjectReference Include="..\MyHealth.API\MyHealth.API.csproj" />
     <ProjectReference Include="..\MyHealth.Model\MyHealth.Model.csproj" />
