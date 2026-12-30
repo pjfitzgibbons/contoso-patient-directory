@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using MyHealth.Data;
@@ -11,14 +11,10 @@ namespace MyHealth.API.Infrastructure.Fixtures
 
         public DatabaseFixture()
         {
-            var builder = new ConfigurationBuilder()
-                .AddJsonFile("appsettings.json");
-
-            builder.AddEnvironmentVariables();
-            var configuration = builder.Build();
+            var configuration = new ConfigurationBuilder().AddEnvironmentVariables().Build();
 
             _myHealthOptionsBuilder = new DbContextOptionsBuilder<MyHealthContext>();
-            _myHealthOptionsBuilder.UseAzureSql(configuration["Data:DefaultConnection:ConnectionString"]);
+            _myHealthOptionsBuilder.UseAzureSql(configuration["ConnectionStrings:DefaultConnection"]);
 
             var myHealthContext = new MyHealthContext(_myHealthOptionsBuilder.Options);
 

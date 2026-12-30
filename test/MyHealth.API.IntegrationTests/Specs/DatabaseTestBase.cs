@@ -1,32 +1,42 @@
-﻿using System;
-using Microsoft.AspNetCore.TestHost;
+using System;
+using System.Net.Http;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using MyHealth.API.Infrastructure;
 using MyHealth.API.Infrastructure.Fixtures;
 using Xunit;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Hosting;
 
 namespace MyHealth.API.Specs
 {
     [Collection(Collections.Database)]
     public abstract class DatabaseTestBase : IDisposable
     {
-        private readonly IHost _host;
-
         protected DatabaseTestBase()
         {
             // Arrange
-            _host = new HostBuilder()
-                .ConfigureWebHost(web => web.UseTestServer().UseStartup<TestStartup>())
-                .Start();
-
-            Server = _host.GetTestServer();
+            Factory = new TestAppFactory();
         }
 
-        protected TestServer Server { get; }
+        protected TestAppFactory Factory { get; }
+
+        // The seeded logins come from the app's own appsettings.json.
+        protected IConfiguration Settings => Factory.Services.GetRequiredService<IConfiguration>();
+
+        protected HttpClient Anonymous() => Factory.CreateBrowser();
+
+        protected Task<HttpClient> LoginAsAdmin() =>
+            Anonymous().LoginAsync(Settings["DefaultAdminUsername"], Settings["DefaultAdminPassword"]);
+
+        protected Task<HttpClient> LoginAsUser() =>
+            Anonymous().LoginAsync(Settings["DefaultUsername"], Settings["DefaultPassword"]);
+
+        protected Task<HttpClient> LoginAsTenantManager() =>
+            Anonymous().LoginAsync(TestAppFactory.TenantManagerUserName, TestAppFactory.TenantManagerPassword);
 
         public void Dispose()
         {
-            _host.Dispose();
+            Factory.Dispose();
         }
     }
 }

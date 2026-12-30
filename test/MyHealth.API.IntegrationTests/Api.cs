@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace MyHealth.API
@@ -9,6 +9,7 @@ namespace MyHealth.API
         {
             public static readonly string Doctors = "/api/doctors";
             public static readonly string Doctor = "/api/doctors/{0}";
+            public static readonly string Users = "/api/users";
         }
 
         public static class Post
