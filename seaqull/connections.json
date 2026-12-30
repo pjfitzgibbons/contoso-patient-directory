@@ -1,0 +1,18 @@
+{
+  "format": "seaqull-connections",
+  "version": 1,
+  "connections": [
+    {
+      "name": "patient-directory-azure-test",
+      "server": "sql-patdir-test.database.windows.net",
+      "port": 1433,
+      "database": "sqldb-patdir-test",
+      "auth": {
+        "kind": "entra"
+      },
+      "encrypt": true,
+      "trustServerCertificate": false,
+      "color": "#d97706"
+    }
+  ]
+}
