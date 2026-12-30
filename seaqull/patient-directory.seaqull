@@ -1,0 +1,14 @@
+{
+  "seaqull": 1,
+  "id": "patdirazure01",
+  "tabs": [
+    {
+      "id": "patdirverify1",
+      "name": "Verify Azure SQL",
+      "named": true,
+      "connection": "patient-directory-azure-test",
+      "database": "sqldb-patdir-test",
+      "sql": "SELECT ORIGINAL_LOGIN() AS signed_in_as, encrypt_option FROM sys.dm_exec_connections WHERE session_id = @@SPID;\nSELECT MigrationId FROM __EFMigrationsHistory;\nSELECT (SELECT COUNT(*) FROM Tenants) AS tenants, (SELECT COUNT(*) FROM Doctors) AS doctors, (SELECT COUNT(*) FROM Patients) AS patients, (SELECT COUNT(*) FROM AspNetUsers) AS users;\n"
+    }
+  ]
+}
