@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.TestHost;
 using FluentAssertions;
 using MyHealth.API.Infrastructure;
 using MyHealth.Model;
@@ -10,71 +10,42 @@ namespace MyHealth.API.Specs.DoctorsController
 {
     public class GetDoctors : DatabaseTestBase
     {
+        private static readonly string FirstPage = Api.Get.Doctors.WithQuery(new Dictionary<string, object>
+        {
+            ["pageSize"] = 5,
+            ["pageCount"] = 0
+        });
+
         [Fact]
         public async Task Administrator_Can_GetDoctors()
         {
-            var queryString = new Dictionary<string, object>
-            {
-                ["pageSize"] = 5,
-                ["pageCount"] = 0
-            };
+            var client = (await LoginAsAdmin()).ForTenant(1);
 
-            // Act
-            var response = await Server.CreateRequest(Api.Get.Doctors.WithQuery(queryString))
-                .ForTenant(1)
-                .WithIdentity(Identities.Administrator)
-                .GetAsync();
-
-            response.EnsureSuccessStatusCode();
-
-            // Assert
-            var doctors = await response.Content.ReadAsAsync<Doctor[]>();
-
-            doctors.Should().NotBeEmpty();
+            await AssertDoctorsReturned(client);
         }
 
         [Fact]
         public async Task Tenants_Can_GetDoctors()
         {
-            var queryString = new Dictionary<string, object>
-            {
-                ["pageSize"] = 5,
-                ["pageCount"] = 0
-            };
+            var client = (await LoginAsTenantManager()).ForTenant(1);
 
-            // Act
-            var response = await Server.CreateRequest(Api.Get.Doctors.WithQuery(queryString))
-                .ForTenant(1)
-                .WithIdentity(Identities.Tenant)
-                .GetAsync();
-
-            response.EnsureSuccessStatusCode();
-
-            // Assert
-            var doctors = await response.Content.ReadAsAsync<Doctor[]>();
-
-            doctors.Should().NotBeEmpty();
+            await AssertDoctorsReturned(client);
         }
 
         [Fact]
         public async Task Users_Can_GetDoctors()
         {
-            var queryString = new Dictionary<string, object>
-            {
-                ["pageSize"] = 5,
-                ["pageCount"] = 0
-            };
+            var client = (await LoginAsUser()).ForTenant(1);
 
-            // Act
-            var response = await Server.CreateRequest(Api.Get.Doctors.WithQuery(queryString))
-                .ForTenant(1)
-                .GetAsync();
+            await AssertDoctorsReturned(client);
+        }
+
+        private static async Task AssertDoctorsReturned(HttpClient client)
+        {
+            var response = await client.GetAsync(FirstPage);
 
             response.EnsureSuccessStatusCode();
-
-            // Assert
             var doctors = await response.Content.ReadAsAsync<Doctor[]>();
-
             doctors.Should().NotBeEmpty();
         }
     }

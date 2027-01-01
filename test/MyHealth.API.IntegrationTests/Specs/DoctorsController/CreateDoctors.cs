@@ -1,5 +1,5 @@
-﻿using System.Threading.Tasks;
-using Microsoft.AspNetCore.TestHost;
+using System.Net.Http;
+using System.Threading.Tasks;
 using MyHealth.API.Infrastructure;
 using MyHealth.Model;
 using Xunit;
@@ -17,42 +17,25 @@ namespace MyHealth.API.Specs.DoctorsController
         [Fact]
         public async Task Administrator_Can_Create_Doctors()
         {
-            // Act
-            var response = await Server.CreateRequest(Api.Post.Doctors)
-                .WithIdentity(Identities.Administrator)
-                .WithDefaultPostHeaders()
-                .WithContent(_validDoctor)
-                .PostAsync();
+            var client = await LoginAsAdmin();
 
-            // Assert
-            response.EnsureSuccessStatusCode();
+            (await client.PostJsonAsync(Api.Post.Doctors, _validDoctor)).EnsureSuccessStatusCode();
         }
 
         [Fact]
         public async Task Tenant_Can_Create_Doctors()
         {
-            // Act
-            var response = await Server.CreateRequest(Api.Post.Doctors)
-                .WithIdentity(Identities.Tenant)
-                .WithDefaultPostHeaders()
-                .WithContent(_validDoctor)
-                .PostAsync();
+            var client = await LoginAsTenantManager();
 
-            // Assert
-            response.EnsureSuccessStatusCode();
+            (await client.PostJsonAsync(Api.Post.Doctors, _validDoctor)).EnsureSuccessStatusCode();
         }
 
         [Fact]
         public async Task Users_Can_Create_Doctors()
         {
-            // Act
-            var response = await Server.CreateRequest(Api.Post.Doctors)
-                .WithDefaultPostHeaders()
-                .WithContent(_validDoctor)
-                .PostAsync();
+            var client = await LoginAsUser();
 
-            // Assert
-            response.EnsureSuccessStatusCode();
+            (await client.PostJsonAsync(Api.Post.Doctors, _validDoctor)).EnsureSuccessStatusCode();
         }
     }
 }
