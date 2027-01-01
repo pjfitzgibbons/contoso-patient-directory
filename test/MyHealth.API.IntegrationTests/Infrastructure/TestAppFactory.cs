@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net.Http;
 using FluentAssertions;
 using System.Security.Claims;
@@ -43,7 +44,8 @@ namespace MyHealth.API.Infrastructure
 
             var tenantManager = new ApplicationUser { UserName = TenantManagerUserName, TenantId = 1 };
             users.CreateAsync(tenantManager, TenantManagerPassword).GetAwaiter().GetResult().Succeeded.Should().BeTrue();
-            users.AddClaimAsync(tenantManager, new Claim("ManageTenants", "Allowed")).GetAwaiter().GetResult();
+            var claimResult = users.AddClaimAsync(tenantManager, new Claim("ManageTenants", "Allowed")).GetAwaiter().GetResult();
+            claimResult.Succeeded.Should().BeTrue(string.Join("; ", claimResult.Errors.Select(e => e.Description)));
         }
 
         // Redirects stay visible so a test can see the app refuse a request.

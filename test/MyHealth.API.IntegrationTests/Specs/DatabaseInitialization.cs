@@ -13,7 +13,8 @@ namespace MyHealth.API.Specs
         [Fact]
         public async Task Starting_Again_Does_Not_Seed_Again()
         {
-            // The base class has already started the app once.
+            // The factory is lazy: touching Services starts the first host, so `restarted` is a second start.
+            _ = Factory.Services;
             using var restarted = new TestAppFactory();
             using var scope = restarted.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<MyHealthContext>();
