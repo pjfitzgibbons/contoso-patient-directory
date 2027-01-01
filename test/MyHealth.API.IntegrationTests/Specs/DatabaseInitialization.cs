@@ -23,17 +23,19 @@ namespace MyHealth.API.Specs
             (await db.Tenants.CountAsync()).Should().Be(1);
         }
 
+        // Deletes every user, so it runs on its own database and leaves the shared seed for the other tests.
         [Fact]
         public async Task Starting_After_All_Users_Are_Deleted_Does_Not_Seed_Again()
         {
-            using (var scope = Factory.Services.CreateScope())
+            using var first = new TestAppFactory("MyHealthTestsDeletedUsers");
+            using (var scope = first.Services.CreateScope())
             {
                 var db = scope.ServiceProvider.GetRequiredService<MyHealthContext>();
                 db.Users.RemoveRange(db.Users);
                 await db.SaveChangesAsync();
             }
 
-            using var restarted = new TestAppFactory();
+            using var restarted = new TestAppFactory("MyHealthTestsDeletedUsers");
             using var restartedScope = restarted.Services.CreateScope();
             var restartedDb = restartedScope.ServiceProvider.GetRequiredService<MyHealthContext>();
 
